@@ -44,6 +44,7 @@ h3{margin:12px 0 6px;font-size:1rem;color:var(--sub)}
 .ans small{display:block;color:var(--sub)}
 .score{font-size:2.2rem;text-align:center;font-weight:800;margin:0}
 .msg{text-align:center;margin:0 0 8px}
+.quit{background:transparent;border:2px solid var(--bd);border-radius:10px;padding:2px 12px;font-size:.9rem;color:var(--sub);margin-bottom:8px}
 .hide{display:none}
 </style>
 </head>
@@ -59,6 +60,7 @@ h3{margin:12px 0 6px;font-size:1rem;color:var(--sub)}
   </div>
 </section>
 <section id="play" class="hide">
+  <button class="quit" id="quit">← やめてもどる</button>
   <div class="top"><span id="mname"></span><span id="prog"></span></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="card">
@@ -250,7 +252,7 @@ function finish(){
   if(missed.length){h="<p><b>ふくしゅうしよう</b></p>";missed.forEach(function(a,i){h+='<div class="card">'+list(a)+"</div>"})}
   $("misses").innerHTML=h;$("bar").style.width="100%";show("result");
 }
-$("again").onclick=function(){$("go").onclick()};$("back").onclick=home;
+$("again").onclick=function(){$("go").onclick()};$("back").onclick=home;$("quit").onclick=home;
 home();
 </script>
 </body>
