@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>歴史年表ならべかえ</title>
+<meta name="claude:search" content="歴史のできごとのカードを、古い順にならべかえるパズル。弥生時代から現代まで87のできごとから出題。時代としくみ（やさしい・ふつう・むずかしい）を選べて、答え合わせのあとに年号と解説が出る。小学生向けの社会科学習ゲーム。">
+<style>
+:root{--bg:#f6f1e7;--card:#fff;--tx:#2b2418;--sub:#6e6250;--pri:#8a4b14;--ok:#2f855a;--okbg:#e6f6ec;--ng:#c53030;--ngbg:#fdeaea;--bd:#e0d5c0;--sel:#fff3cf;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1611;--card:#262018;--tx:#f1e9db;--sub:#b8a98f;--pri:#e9a76b;--ok:#68d391;--okbg:#17352a;--ng:#fc8181;--ngbg:#3a1c1c;--bd:#42392b;--sel:#4a3d1c}}
+:root[data-theme="dark"]{--bg:#1a1611;--card:#262018;--tx:#f1e9db;--sub:#b8a98f;--pri:#e9a76b;--ok:#68d391;--okbg:#17352a;--ng:#fc8181;--ngbg:#3a1c1c;--bd:#42392b;--sel:#4a3d1c}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.6}
+main{max-width:600px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;text-align:center;margin:8px 0}
+.lead{text-align:center;color:var(--sub);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+h3{margin:12px 0 6px;font-size:1rem;color:var(--sub)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:8px 6px;font-weight:700}
+.opt.on{border-color:var(--pri);background:var(--pri);color:#fff}
+.opt small{display:block;font-weight:400;opacity:.85}
+.go,.next,.again,.chk{display:block;width:100%;margin-top:12px;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:1.05rem}
+.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.top{display:flex;justify-content:space-between;color:var(--sub);font-size:.95rem;margin-bottom:6px}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--pri);width:0}
+.q{font-weight:800;margin:0 0 4px}
+.ax{display:flex;justify-content:space-between;color:var(--sub);font-size:.85rem;margin:2px 0}
+.list{display:grid;gap:8px;margin:6px 0}
+.c{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:10px;font-weight:700;width:100%}
+.c b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bd);display:grid;place-items:center;font-size:.9rem}
+.c.sel{background:var(--sel);border-color:var(--pri)}
+.c.ok{background:var(--okbg);border-color:var(--ok)}
+.c.ng{background:var(--ngbg);border-color:var(--ng)}
+.c em{font-style:normal;font-size:.75rem;font-weight:400;color:var(--sub);margin-left:auto;flex:none}
+.fb{margin-top:10px;border-radius:12px;padding:12px}
+.fb.ok{background:var(--okbg)}.fb.ng{background:var(--ngbg)}
+.fb h2{margin:0 0 6px;font-size:1.15rem}
+.fb.ok h2{color:var(--ok)}.fb.ng h2{color:var(--ng)}
+.ans{padding:6px 0;border-top:1px solid var(--bd)}
+.ans:first-of-type{border-top:0}
+.ans small{display:block;color:var(--sub)}
+.score{font-size:2.2rem;text-align:center;font-weight:800;margin:0}
+.msg{text-align:center;margin:0 0 8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>⏳ 歴史年表ならべかえ</h1>
+<section id="home">
+  <p class="lead">できごとのカードを、ふるい順にならべよう！<br>カードを2まいタップすると入れかわるよ。</p>
+  <div class="card">
+    <h3>時代をえらぶ</h3><div class="row" id="eras"></div>
+    <h3>むずかしさ</h3><div class="row" id="lvls"></div>
+    <button class="go" id="go">スタート（5もん）</button>
+  </div>
+</section>
+<section id="play" class="hide">
+  <div class="top"><span id="mname"></span><span id="prog"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card">
+    <p class="q" id="q"></p>
+    <div class="ax"><span>▲ いちばん ふるい</span></div>
+    <div class="list" id="list"></div>
+    <div class="ax"><span>▼ いちばん あたらしい</span></div>
+    <button class="chk" id="chk">こたえ合わせ</button>
+    <div id="fb" class="fb hide"></div>
+    <button class="next hide" id="next">つぎへ</button>
+  </div>
+</section>
+<section id="result" class="hide">
+  <div class="card">
+    <p class="score" id="score"></p>
+    <p class="msg" id="rmsg"></p>
+    <div id="misses"></div>
+    <button class="again" id="again">もういちど</button>
+    <button class="again ghost" id="back">えらびなおす</button>
+  </div>
+</section>
+</main>
+<script>
+var E=["弥生〜平安","平安末〜室町","安土桃山〜江戸","幕末〜明治","大正〜現代"];
+var L=[["やさしい","4まい・時代がはなれている"],["ふつう","5まい"],["むずかしい","6まい・年が近い"]];
+var NN=[4,5,6],GP=[40,8,3],R=5;
+var D=[
+"239|卑弥呼が魏に使いを送る|邪馬台国の女王が中国に使いを送った。",
+"593|聖徳太子が摂政になる|推古天皇を助けて政治を行った。",
+"603|冠位十二階が定められる|家がらでなく、能力で役人を選ぶしくみ。",
+"607|小野妹子が遣隋使として隋に行く|進んだ政治や文化を学ぶため。",
+"645|大化の改新が始まる|中大兄皇子と中臣鎌足が政治を改めた。",
+"701|大宝律令ができる|国のきまり（律令）が整った。",
+"710|平城京に都を移す|奈良時代の始まり。",
+"712|『古事記』がつくられる|神話や歴史をまとめた歴史書。",
+"720|『日本書紀』がつくられる|国の正式な歴史書。",
+"743|墾田永年私財法が出される|開墾した土地を、ずっと持てるようになった。",
+"752|東大寺の大仏ができる|聖武天皇が仏教の力で国を守ろうとした。",
+"753|鑑真が日本にたどり着く|のちに唐招提寺を開いた。",
+"794|平安京に都を移す|桓武天皇が京都に都を移した。",
+"804|最澄が唐にわたる|のちに比叡山に延暦寺を建てた。",
+"838|最後の遣唐使が行われる|のち894年に停止された。",
+"894|遣唐使が停止される|菅原道真が停止を提案した。",
+"1016|藤原道長が摂政になる|藤原氏の力が最も強まった。",
+"1053|平等院鳳凰堂が建てられる|藤原頼通が京都の宇治に建てた。",
+"1156|保元の乱が起こる|天皇家や貴族の争いに武士が加わった。",
+"1159|平治の乱が起こる|平清盛が勝ち、力をのばした。",
+"1167|平清盛が太政大臣になる|武士として初めての太政大臣。",
+"1185|壇ノ浦の戦いで平氏がほろびる|源義経が活やくした。",
+"1192|源頼朝が征夷大将軍になる|鎌倉幕府による武士の政治が安定した。",
+"1203|北条時政が執権になる|北条氏が政治を行う執権政治の始まり。",
+"1221|承久の乱が起こる|後鳥羽上皇が幕府をたおそうとして失敗した。",
+"1232|御成敗式目が定められる|武士のための最初の法律。",
+"1253|日蓮が法華宗をひらく|題目をとなえることで救われると説いた。",
+"1274|元が1度目にせめてくる|文永の役。北条時宗が指揮した。",
+"1281|元が2度目にせめてくる|弘安の役。幕府が元の大軍をしりぞけた。",
+"1333|鎌倉幕府がほろびる|後醍醐天皇らがたおした。",
+"1338|足利尊氏が征夷大将軍になる|室町幕府が始まった。",
+"1392|南北朝が統一される|足利義満のとき。",
+"1397|足利義満が金閣を建てる|京都の北山に建てた。",
+"1428|正長の土一揆が起こる|農民が借金の帳消しを求めた。",
+"1467|応仁の乱が起こる|このあと戦国時代になった。",
+"1482|足利義政が銀閣を建て始める|東山文化が栄えた。",
+"1543|鉄砲が種子島に伝わる|ポルトガル人が伝えた。",
+"1549|ザビエルが鹿児島に来る|キリスト教を伝えた。",
+"1560|桶狭間の戦いで織田信長が勝つ|今川義元をたおした。",
+"1573|室町幕府がほろびる|織田信長が足利義昭を追放した。",
+"1575|長篠の戦いが起こる|信長が鉄砲を使って勝った。",
+"1582|本能寺の変が起こる|信長が明智光秀におそわれた。",
+"1588|刀狩令が出される|豊臣秀吉が百姓から刀や鉄砲を取り上げた。",
+"1590|豊臣秀吉が全国を統一する|小田原の北条氏をたおした。",
+"1592|文禄の役が始まる|秀吉が朝鮮に出兵した。",
+"1600|関ヶ原の戦いが起こる|徳川家康が勝った。",
+"1603|徳川家康が江戸幕府を開く|征夷大将軍になった。",
+"1615|大阪夏の陣で豊臣氏がほろびる|戦国の世が終わった。",
+"1635|参勤交代が制度になる|徳川家光のときに定められた。",
+"1637|島原・天草一揆が起こる|このあとキリスト教の取りしまりが強まった。",
+"1639|ポルトガル船の来航を禁止する|鎖国が完成した。",
+"1716|享保の改革が始まる|徳川吉宗が行った。",
+"1774|『解体新書』が出版される|杉田玄白らがオランダ語の本を翻訳した。",
+"1800|伊能忠敬が測量を始める|のちに正確な日本地図ができた。",
+"1837|大塩平八郎の乱が起こる|ききんで苦しむ人を助けようと立ち上がった。",
+"1841|天保の改革が始まる|水野忠邦が行った。",
+"1853|ペリーが浦賀に来る|開国をせまった。",
+"1854|日米和親条約が結ばれる|下田と函館を開いた。",
+"1858|日米修好通商条約が結ばれる|日本に不利な不平等条約だった。",
+"1867|大政奉還が行われる|徳川慶喜が政権を朝廷に返した。",
+"1868|五箇条の御誓文が出される|新しい政治の方針。明治維新の始まり。",
+"1869|版籍奉還が行われる|藩主が土地と人民を天皇に返した。",
+"1871|廃藩置県が行われる|藩をやめて県を置いた。",
+"1872|学制が出される|この年、新橋〜横浜に鉄道も開通した。",
+"1873|徴兵令・地租改正が始まる|兵役と税の新しいしくみ。",
+"1877|西南戦争が起こる|西郷隆盛を中心とした士族の反乱。",
+"1885|内閣制度ができる|初代総理大臣は伊藤博文。",
+"1889|大日本帝国憲法が発布される|天皇が国を治めると定めた。",
+"1890|帝国議会が開かれる|初めての選挙のあとに開かれた。",
+"1894|日清戦争が始まる|朝鮮をめぐって清と戦った。",
+"1895|下関条約が結ばれる|日清戦争の講和条約。",
+"1904|日露戦争が始まる|ロシアと戦った。",
+"1905|ポーツマス条約が結ばれる|日露戦争の講和条約。",
+"1911|関税自主権が回復する|小村寿太郎が交渉した。",
+"1923|関東大震災が起こる|東京や横浜に大きな被害が出た。",
+"1925|普通選挙法ができる|25才以上の男子に選挙権があたえられた。",
+"1931|満州事変が起こる|中国東北部（満州）で始まった軍事行動。",
+"1937|日中戦争が始まる|中国との戦争が広がった。",
+"1941|太平洋戦争が始まる|アメリカやイギリスなどとの戦争。",
+"1945|戦争が終わる|多くの人の命がうばわれた戦争が終わった。",
+"1946|日本国憲法が公布される|国民主権・平和主義・基本的人権の尊重。",
+"1951|サンフランシスコ平和条約が結ばれる|翌年、日本は独立を回復した。",
+"1956|日本が国際連合に加盟する|国際社会に復帰した。",
+"1960|日米安全保障条約が改定される|日本とアメリカの協力を定めた。",
+"1964|東京オリンピックが開かれる|この年、東海道新幹線も開業した。",
+"1972|沖縄が日本に返還される|アメリカから日本に返された。",
+"2011|東日本大震災が起こる|大きな地震と津波が東日本をおそった。"
+].map(function(s){var p=s.split("|"),y=+p[0];return{y:y,t:p[1],n:p[2],e:y<1100?0:y<1543?1:y<1850?2:y<1920?3:4}});
+var $=function(i){return document.getElementById(i)};
+var era=-1,lvl=0,round=0,score=0,cur=[],ans=[],sel=-1,done=false,missed=[];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["home","play","result"].forEach(function(x){$(x).classList.toggle("hide",x!==id)})}
+function btns(box,items,get,on){
+  box.innerHTML="";
+  items.forEach(function(it){var b=document.createElement("button");b.className="opt"+(get(it.v)?" on":"");b.innerHTML=it.t;b.onclick=function(){on(it.v)};box.appendChild(b)});
+}
+function home(){
+  var ei=[{v:-1,t:"全ての時代<small>"+D.length+"件</small>"}];
+  E.forEach(function(e,i){ei.push({v:i,t:e+"<small>"+D.filter(function(d){return d.e===i}).length+"件</small>"})});
+  btns($("eras"),ei,function(v){return v===era},function(v){era=v;home()});
+  btns($("lvls"),L.map(function(l,i){return{v:i,t:l[0]+"<small>"+l[1]+"</small>"}}),function(v){return v===lvl},function(v){lvl=v;home()});
+  show("home");
+}
+function pick(pool,n,gap){
+  var g=gap;
+  for(;;){
+    var c=[];
+    shuffle(pool).forEach(function(p){
+      if(c.length<n&&c.every(function(x){return Math.abs(x.y-p.y)>=g}))c.push(p);
+    });
+    if(c.length===n)return c;
+    g=Math.floor(g/2);
+  }
+}
+$("go").onclick=function(){round=0;score=0;missed=[];$("mname").textContent=(era<0?"全ての時代":E[era])+"／"+L[lvl][0];newRound();show("play")};
+function newRound(){
+  var pool=era<0?D:D.filter(function(d){return d.e===era});
+  var set=pick(pool,NN[lvl],GP[lvl]);
+  ans=set.slice().sort(function(a,b){return a.y-b.y});
+  do{cur=shuffle(set)}while(cur.every(function(c,i){return c===ans[i]}));
+  sel=-1;done=false;
+  $("prog").textContent=(round+1)+" / "+R;
+  $("bar").style.width=(round/R*100)+"%";
+  $("q").textContent="ふるい順に、ならべかえよう！";
+  $("fb").classList.add("hide");$("next").classList.add("hide");$("chk").classList.remove("hide");
+  draw();
+}
+function draw(){
+  var l=$("list");l.innerHTML="";
+  cur.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.className="c"+(done?(c===ans[i]?" ok":" ng"):(i===sel?" sel":""));
+    b.innerHTML="<b>"+(i+1)+"</b><span>"+c.t+"</span>"+(!done&&lvl===0?"<em>"+E[c.e]+"</em>":"");
+    b.onclick=function(){tap(i)};
+    l.appendChild(b);
+  });
+}
+function tap(i){
+  if(done)return;
+  if(sel<0){sel=i}
+  else if(sel===i){sel=-1}
+  else{var t=cur[sel];cur[sel]=cur[i];cur[i]=t;sel=-1}
+  draw();
+}
+$("chk").onclick=function(){
+  done=true;sel=-1;draw();
+  var ok=cur.every(function(c,i){return c===ans[i]});
+  if(ok)score++;else missed.push(ans);
+  var fb=$("fb");fb.className="fb "+(ok?"ok":"ng");
+  fb.innerHTML="<h2>"+(ok?"⭕ ぜんぶ正解！":"❌ ざんねん…")+"</h2>"+(ok?"":"<p>赤いカードは、ならびがちがうよ。正しい順番はこれ：</p>")+list(ans);
+  $("chk").classList.add("hide");
+  $("next").textContent=round+1<R?"つぎへ":"けっかを見る";
+  $("next").classList.remove("hide");
+};
+function list(a){return a.map(function(c,i){return '<div class="ans"><b>'+(i+1)+". "+c.y+"年　"+c.t+"</b><small>"+c.n+"</small></div>"}).join("")}
+$("next").onclick=function(){round++;if(round<R)newRound();else finish()};
+function finish(){
+  $("score").textContent=score+" / "+R+" 問せいかい";
+  var r=score/R;
+  $("rmsg").textContent=r===1?"全問正解！歴史年表はかせだね！🎉":r>=.6?"すばらしい！もう少しで全問正解！":"ここからが本番！何度もちょうせんしてみよう。";
+  var h="";
+  if(missed.length){h="<p><b>ふくしゅうしよう</b></p>";missed.forEach(function(a,i){h+='<div class="card">'+list(a)+"</div>"})}
+  $("misses").innerHTML=h;$("bar").style.width="100%";show("result");
+}
+$("again").onclick=function(){$("go").onclick()};$("back").onclick=home;
+home();
+</script>
+</body>
+</html>
